@@ -1,28 +1,33 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PAINMUSK FILES</title>
-<style>body{background:#000;color:#0f0;font-family:monospace;padding:15px}button{width:100%;padding:15px;background:#111;color:#0f0;border:1px solid #0f0;margin:5px 0}pre{white-space:pre-wrap;background:#111;padding:10px;min-height:300px}</style>
+<style>body{background:#000;color:#0f0;font-family:monospace;padding:15px}button,input{width:100%;padding:15px;background:#111;color:#0f0;border:1px solid #0f0;margin:5px 0}pre{white-space:pre-wrap;background:#111;padding:10px;min-height:300px}</style>
 </head><body>
-<h2>⚡ PAINMUSK FILES</h2>
-<input id="pass" type="password" placeholder="Enter PAINX" style="width:100%;padding:12px;background:#111;color:#0f0;border:1px solid #0f0">
-<button onclick="openFolder()">📂 OPEN STORAGE & LIST FILES</button>
+<h2>⚡ PAINMUSK FILES - ANDROID</h2>
+<input id="pass" type="password" placeholder="Enter PAINX">
+<button onclick="document.getElementById('picker').click()">📂 PICK FOLDER FROM /storage/emulated/0/</button>
+<input id="picker" type="file" webkitdirectory multiple style="display:none" onchange="listFiles(this)">
+<button onclick="document.getElementById('single').click()">📄 PICK SINGLE FILE</button>
+<input id="single" type="file" style="display:none" onchange="showFile(this)">
 <pre id="out">1. Type PAINX
-2. Tap button
-3. Choose Internal Storage > Allow</pre>
+2. Tap PICK FOLDER
+3. Choose Internal Storage folder
+4. Tap SELECT / USE THIS FOLDER</pre>
 <script>
-async function openFolder(){
-  let p = document.getElementById('pass').value;
-  if(p !== 'PAINX'){ document.getElementById('out').textContent='Wrong password - type PAINX'; return; }
-  document.getElementById('out').textContent='Waiting for you to pick folder...';
-  try{
-    let dirHandle = await window.showDirectoryPicker();
-    let out = 'Folder: ' + dirHandle.name + '\n\n';
-    for await (let [name, handle] of dirHandle.values()){
-      out += (handle.kind === 'directory' ? '📁 ' : '📄 ') + name + '\n';
-    }
-    document.getElementById('out').textContent = out || 'Empty folder';
-  }catch(e){
-    document.getElementById('out').textContent = 'FAILED: ' + e.message + '\n\nYou MUST use Chrome on Android and tap Allow. WhatsApp browser will fail.';
-  }
+function listFiles(input){
+  if(document.getElementById('pass').value !== 'PAINX'){ document.getElementById('out').textContent='Wrong password'; return; }
+  let files = input.files;
+  if(!files.length){ document.getElementById('out').textContent='No folder picked - try again'; return; }
+  let out = 'Found ' + files.length + ' files in ' + files[0].webkitRelativePath.split('/')[0] + '\n\n';
+  let folders = {};
+  for(let f of files){ let parts = f.webkitRelativePath.split('/'); let folder = parts.length > 1 ? parts[0]+'/'+parts[1] : parts[0]; folders[folder]=(folders[folder]||0)+1; }
+  for(let k in folders){ out += '📁 ' + k + ' (' + folders[k] + ' files)\n'; }
+  out += '\n--- First 50 files ---\n';
+  for(let i=0;i<Math.min(50, files.length);i++){ out += '📄 ' + files[i].webkitRelativePath + '\n'; }
+  document.getElementById('out').textContent = out;
+}
+function showFile(input){
+  if(!input.files[0]) return;
+  document.getElementById('out').textContent = 'Picked: ' + input.files[0].name + '\nSize: ' + input.files[0].size + ' bytes';
 }
 </script></body></html>
