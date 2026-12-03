@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAINMUSK</title>
+<style>body{background:#000;color:#0f0;font-family:monospace;padding:15px}input,button{width:100%;padding:12px;margin:5px 0;background:#111;color:#0f0;border:1px solid #0f0}pre{white-space:pre-wrap;background:#111;padding:10px;min-height:200px}</style>
+</head><body>
+<h2>⚡ PAINMUSK TERMINAL</h2>
+<input id="pass" type="password" placeholder="Enter Password">
+<input id="cmd" placeholder="Type command e.g. ls, pwd, whoami">
+<button onclick="run()">RUN</button>
+<pre id="out">Welcome to PAINMUSK...</pre>
+<script>
+async function run(){
+  let r = await fetch('/api/exec',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pass').value,command:document.getElementById('cmd').value})});
+  let d = await r.json();
+  document.getElementById('out').textContent = d.output;
+}
+</script></body></html>
