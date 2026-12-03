@@ -4,27 +4,25 @@
 <style>body{background:#000;color:#0f0;font-family:monospace;padding:15px}button{width:100%;padding:15px;background:#111;color:#0f0;border:1px solid #0f0;margin:5px 0}pre{white-space:pre-wrap;background:#111;padding:10px;min-height:300px}</style>
 </head><body>
 <h2>⚡ PAINMUSK FILES</h2>
-<p>Password: PAINX</p>
 <input id="pass" type="password" placeholder="Enter PAINX" style="width:100%;padding:12px;background:#111;color:#0f0;border:1px solid #0f0">
-<button onclick="openFolder()">📂 OPEN /storage/emulated/0/</button>
-<button onclick="listFiles()">🔄 LIST FILES</button>
-<pre id="out">Tap OPEN first, then allow access...</pre>
+<button onclick="openFolder()">📂 OPEN STORAGE & LIST FILES</button>
+<pre id="out">1. Type PAINX
+2. Tap button
+3. Choose Internal Storage > Allow</pre>
 <script>
-let dirHandle = null;
 async function openFolder(){
   let p = document.getElementById('pass').value;
-  if(p !== 'PAINX'){ document.getElementById('out').textContent='Wrong password'; return; }
+  if(p !== 'PAINX'){ document.getElementById('out').textContent='Wrong password - type PAINX'; return; }
+  document.getElementById('out').textContent='Waiting for you to pick folder...';
   try{
-    dirHandle = await window.showDirectoryPicker();
-    document.getElementById('out').textContent = 'Folder opened: ' + dirHandle.name + '\nNow tap LIST FILES';
-  }catch(e){ document.getElementById('out').textContent = 'Cancelled / Not supported. Use Chrome on Android.\n'+e; }
-}
-async function listFiles(){
-  if(!dirHandle){ document.getElementById('out').textContent='Open folder first'; return; }
-  let out = '';
-  for await (let [name, handle] of dirHandle.values()){
-    out += (handle.kind === 'directory' ? '📁 ' : '📄 ') + name + '\n';
+    let dirHandle = await window.showDirectoryPicker();
+    let out = 'Folder: ' + dirHandle.name + '\n\n';
+    for await (let [name, handle] of dirHandle.values()){
+      out += (handle.kind === 'directory' ? '📁 ' : '📄 ') + name + '\n';
+    }
+    document.getElementById('out').textContent = out || 'Empty folder';
+  }catch(e){
+    document.getElementById('out').textContent = 'FAILED: ' + e.message + '\n\nYou MUST use Chrome on Android and tap Allow. WhatsApp browser will fail.';
   }
-  document.getElementById('out').textContent = out || 'Empty folder';
 }
 </script></body></html>
