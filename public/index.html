@@ -1,17 +1,30 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PAINMUSK</title>
-<style>body{background:#000;color:#0f0;font-family:monospace;padding:15px}input,button{width:100%;padding:12px;margin:5px 0;background:#111;color:#0f0;border:1px solid #0f0}pre{white-space:pre-wrap;background:#111;padding:10px;min-height:200px}</style>
+<title>PAINMUSK FILES</title>
+<style>body{background:#000;color:#0f0;font-family:monospace;padding:15px}button{width:100%;padding:15px;background:#111;color:#0f0;border:1px solid #0f0;margin:5px 0}pre{white-space:pre-wrap;background:#111;padding:10px;min-height:300px}</style>
 </head><body>
-<h2>⚡ PAINMUSK TERMINAL</h2>
-<input id="pass" type="password" placeholder="Enter Password">
-<input id="cmd" placeholder="Type command e.g. ls, pwd, whoami">
-<button onclick="run()">RUN</button>
-<pre id="out">Welcome to PAINMUSK...</pre>
+<h2>⚡ PAINMUSK FILES</h2>
+<p>Password: PAINX</p>
+<input id="pass" type="password" placeholder="Enter PAINX" style="width:100%;padding:12px;background:#111;color:#0f0;border:1px solid #0f0">
+<button onclick="openFolder()">📂 OPEN /storage/emulated/0/</button>
+<button onclick="listFiles()">🔄 LIST FILES</button>
+<pre id="out">Tap OPEN first, then allow access...</pre>
 <script>
-async function run(){
-  let r = await fetch('/api/exec',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pass').value,command:document.getElementById('cmd').value})});
-  let d = await r.json();
-  document.getElementById('out').textContent = d.output;
+let dirHandle = null;
+async function openFolder(){
+  let p = document.getElementById('pass').value;
+  if(p !== 'PAINX'){ document.getElementById('out').textContent='Wrong password'; return; }
+  try{
+    dirHandle = await window.showDirectoryPicker();
+    document.getElementById('out').textContent = 'Folder opened: ' + dirHandle.name + '\nNow tap LIST FILES';
+  }catch(e){ document.getElementById('out').textContent = 'Cancelled / Not supported. Use Chrome on Android.\n'+e; }
+}
+async function listFiles(){
+  if(!dirHandle){ document.getElementById('out').textContent='Open folder first'; return; }
+  let out = '';
+  for await (let [name, handle] of dirHandle.values()){
+    out += (handle.kind === 'directory' ? '📁 ' : '📄 ') + name + '\n';
+  }
+  document.getElementById('out').textContent = out || 'Empty folder';
 }
 </script></body></html>
